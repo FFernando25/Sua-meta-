@@ -14,11 +14,28 @@ class SuaMetaApp extends StatelessWidget {
     theme: ThemeData(
       useMaterial3: true,
       brightness: Brightness.dark,
-      scaffoldBackgroundColor: const Color(0xFF090A0B),
+      scaffoldBackgroundColor: const Color(0xFF08090A),
       colorScheme: const ColorScheme.dark(
-        primary: Color(0xFFD8D8D8),
-        surface: Color(0xFF151719),
+        primary: Color(0xFFD5D9DC),
+        secondary: Color(0xFF8D969D),
+        surface: Color(0xFF171A1D),
       ),
+      appBarTheme: const AppBarTheme(
+        backgroundColor: Color(0xFF08090A),
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        titleTextStyle: TextStyle(color: Color(0xFFF0F1F2), fontSize: 23, fontWeight: FontWeight.w800, letterSpacing: 2.2),
+        iconTheme: IconThemeData(color: Color(0xFFD5D9DC)),
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: Color(0xFF202428),
+        labelStyle: TextStyle(color: Color(0xFF9BA2A8)),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFF343A3F))),
+        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFF343A3F))),
+        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFFB8C0C6), width: 1.4)),
+      ),
+      snackBarTheme: const SnackBarThemeData(backgroundColor: Color(0xFF292E32), behavior: SnackBarBehavior.floating),
     ),
     home: const HomeScreen(),
   );
@@ -243,13 +260,25 @@ class _HomeScreenState extends State<HomeScreen> {
     final done = goals.where((g) => g.target > 0 && g.progress >= 1).length;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('sua meta', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800, letterSpacing: -1)),
-        actions: [IconButton(onPressed: () {}, icon: const Icon(Icons.account_circle_outlined))],
+        toolbarHeight: 72,
+        title: const Text('SUA META'),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 18),
+            child: Container(
+              width: 40, height: 40,
+              decoration: BoxDecoration(color: const Color(0xFF1C2023), borderRadius: BorderRadius.circular(13), border: Border.all(color: const Color(0xFF3B4248))),
+              child: const Icon(Icons.track_changes_rounded, size: 21),
+            ),
+          ),
+        ],
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: addGoal,
-        backgroundColor: const Color(0xFFD8D8D8),
-        foregroundColor: const Color(0xFF111315),
+        backgroundColor: const Color(0xFFD5D9DC),
+        foregroundColor: const Color(0xFF101214),
+        elevation: 8,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(17)),
         icon: const Icon(Icons.add),
         label: const Text('Nova meta', style: TextStyle(fontWeight: FontWeight.bold)),
       ),
@@ -263,9 +292,10 @@ class _HomeScreenState extends State<HomeScreen> {
           Container(
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
-              gradient: const LinearGradient(colors: [Color(0xFF292D30), Color(0xFF151719)]),
-              borderRadius: BorderRadius.circular(22),
-              border: Border.all(color: Colors.white12),
+              gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF343A3F), Color(0xFF1B1F22), Color(0xFF111315)], stops: [0, 0.48, 1]),
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(color: const Color(0xFF555E65), width: 0.8),
+              boxShadow: const [BoxShadow(color: Color(0x55000000), blurRadius: 22, offset: Offset(0, 10)), BoxShadow(color: Color(0x18FFFFFF), blurRadius: 1, offset: Offset(0, 1))],
             ),
             child: Row(children: [
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -275,7 +305,15 @@ class _HomeScreenState extends State<HomeScreen> {
                 const SizedBox(height: 5),
                 Text(done.toString() + ' concluídas • continue no seu ritmo', style: const TextStyle(color: Colors.white60, fontSize: 12)),
               ])),
-              const Icon(Icons.track_changes_rounded, size: 42, color: Color(0xFFBFC4C8)),
+              Container(
+                width: 58, height: 58,
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF626B72), Color(0xFF252A2E)]),
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: const Color(0xFF929BA2), width: 0.7),
+                ),
+                child: const Icon(Icons.track_changes_rounded, size: 31, color: Color(0xFFE0E4E7)),
+              ),
             ]),
           ),
           const SizedBox(height: 28),
@@ -298,12 +336,13 @@ class _HomeScreenState extends State<HomeScreen> {
         ? goal.current.toStringAsFixed(0) + ' de ' + goal.target.toStringAsFixed(0) + ' dias'
         : typeName(goal.type);
     return Container(
-      margin: const EdgeInsets.only(bottom: 13),
-      padding: const EdgeInsets.all(16),
+      margin: const EdgeInsets.only(bottom: 14),
+      padding: const EdgeInsets.all(17),
       decoration: BoxDecoration(
-        color: const Color(0xFF151719),
-        borderRadius: BorderRadius.circular(19),
-        border: Border.all(color: const Color(0xFF303438)),
+        gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF22272B), Color(0xFF15181B), Color(0xFF111315)]),
+        borderRadius: BorderRadius.circular(21),
+        border: Border.all(color: const Color(0xFF3B4248), width: 0.8),
+        boxShadow: const [BoxShadow(color: Color(0x44000000), blurRadius: 15, offset: Offset(0, 7))],
       ),
       child: Row(children: [
         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -350,8 +389,12 @@ class _HomeScreenState extends State<HomeScreen> {
         const SizedBox(width: 13),
         Container(
           width: 88, height: 104,
-          decoration: BoxDecoration(color: const Color(0xFF25292C), borderRadius: BorderRadius.circular(14), border: Border.all(color: Colors.white10)),
-          child: Icon(typeIcon(goal.type), size: 31, color: Colors.white30),
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF3A4248), Color(0xFF252B30), Color(0xFF1A1E21)]),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: const Color(0xFF59636B), width: 0.8),
+          ),
+          child: Icon(typeIcon(goal.type), size: 34, color: const Color(0xFFB9C1C7)),
         ),
       ]),
     );
