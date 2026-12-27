@@ -1,4 +1,6 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() => runApp(const SuaMetaApp());
 
@@ -46,6 +48,19 @@ class Goal {
   double current;
   final String note;
   double get progress => target <= 0 ? 0 : (current / target).clamp(0, 1);
+
+  Map<String, dynamic> toJson() => {
+    'title': title, 'type': type.name, 'target': target,
+    'current': current, 'note': note,
+  };
+
+  factory Goal.fromJson(Map<String, dynamic> json) => Goal(
+    title: json['title'] as String? ?? 'Meta sem nome',
+    type: GoalType.values.firstWhere((value) => value.name == json['type'], orElse: () => GoalType.item),
+    target: (json['target'] as num?)?.toDouble() ?? 0,
+    current: (json['current'] as num?)?.toDouble() ?? 0,
+    note: json['note'] as String? ?? '',
+  );
 }
 
 class HomeScreen extends StatefulWidget {
@@ -55,11 +70,41 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  static const _storageKey = 'sua_meta_goals_v1';
+  bool _isLoading = true;
+
   final List<Goal> goals = [
     Goal(title: 'Meu novo notebook', type: GoalType.money, target: 4500, current: 1250, note: 'Um passo de cada vez.'),
     Goal(title: 'Aprender algo novo', type: GoalType.period, target: 30, current: 12, note: 'Consistência é tudo.'),
     Goal(title: 'Tênis que eu quero', type: GoalType.item, note: 'Está cada vez mais perto.'),
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    _loadGoals();
+  }
+
+  Future<void> _loadGoals() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final saved = prefs.getString(_storageKey);
+      if (saved != null) {
+        final decoded = jsonDecode(saved) as List<dynamic>;
+        final restored = decoded.map((item) => Goal.fromJson(item as Map<String, dynamic>)).toList();
+        if (mounted) setState(() { goals..clear()..addAll(restored); });
+      }
+    } catch (_) {
+      // Dados locais inválidos não impedem a abertura do aplicativo.
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
+  Future<void> _saveGoals() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_storageKey, jsonEncode(goals.map((goal) => goal.toJson()).toList()));
+  }
 
   String money(double value) => 'R\$ ' + value.toStringAsFixed(2).replaceAll('.', ',');
 
@@ -113,7 +158,10 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
     title.dispose(); target.dispose(); note.dispose();
-    if (result != null && mounted) setState(() => goals.insert(0, result));
+    if (result != null && mounted) {
+      setState(() => goals.insert(0, result));
+      await _saveGoals();
+    }
   }
 
   @override
@@ -131,7 +179,9 @@ class _HomeScreenState extends State<HomeScreen> {
         icon: const Icon(Icons.add),
         label: const Text('Nova meta', style: TextStyle(fontWeight: FontWeight.bold)),
       ),
-      body: ListView(
+      body: _isLoading
+        ? const Center(child: CircularProgressIndicator())
+        : ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 100),
         children: [
           const Text('Seu próximo passo começa aqui.', style: TextStyle(color: Colors.white60)),
@@ -205,8 +255,14 @@ class _HomeScreenState extends State<HomeScreen> {
           if (goal.type == GoalType.money) ...[
             const SizedBox(height: 9),
             Wrap(spacing: 7, children: [
-              smallAction('− R$ 10', () => setState(() => goal.current = (goal.current - 10).clamp(0, goal.target).toDouble())),
-              smallAction('+ R$ 10', () => setState(() => goal.current = (goal.current + 10).clamp(0, goal.target).toDouble())),
+              smallAction('− R$ 10', () async {
+                setState(() => goal.current = (goal.current - 10).clamp(0, goal.target).toDouble());
+                await _saveGoals();
+              }),
+              smallAction('+ R$ 10', () async {
+                setState(() => goal.current = (goal.current + 10).clamp(0, goal.target).toDouble());
+                await _saveGoals();
+              }),
             ]),
           ],
         ])),
