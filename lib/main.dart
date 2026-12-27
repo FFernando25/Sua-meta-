@@ -205,8 +205,8 @@ class _HomeScreenState extends State<HomeScreen> {
           if (goal.type == GoalType.money) ...[
             const SizedBox(height: 9),
             Wrap(spacing: 7, children: [
-              smallAction('− R$ 10', () => setState(() => goal.current = (goal.current - 10).clamp(0, goal.target))),
-              smallAction('+ R$ 10', () => setState(() => goal.current = (goal.current + 10).clamp(0, goal.target))),
+              smallAction('− R$ 10', () => setState(() => goal.current = (goal.current - 10).clamp(0, goal.target).toDouble())),
+              smallAction('+ R$ 10', () => setState(() => goal.current = (goal.current + 10).clamp(0, goal.target).toDouble())),
             ]),
           ],
         ])),
