@@ -3,6 +3,52 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+
+class SuaMetaMark extends StatelessWidget {
+  const SuaMetaMark({super.key, this.size = 40});
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: size,
+    height: size,
+    child: Stack(
+      clipBehavior: Clip.none,
+      children: [
+        ShaderMask(
+          shaderCallback: (bounds) => const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0xFF27E7FF), Color(0xFF287BFF), Color(0xFFB52CFF)],
+          ).createShader(bounds),
+          child: Icon(Icons.track_changes_rounded, size: size * 0.94, color: Colors.white),
+        ),
+        Positioned(
+          right: -size * 0.02,
+          top: -size * 0.02,
+          child: Icon(Icons.north_east_rounded, size: size * 0.48, color: const Color(0xFF38E8FF)),
+        ),
+        Positioned(
+          right: -size * 0.02,
+          bottom: -size * 0.01,
+          child: Container(
+            width: size * 0.37,
+            height: size * 0.37,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: const LinearGradient(
+                colors: [Color(0xFF24DFFF), Color(0xFF8B35FF)],
+              ),
+              border: Border.all(color: const Color(0xFF101216), width: 1.5),
+            ),
+            child: Icon(Icons.check_rounded, size: size * 0.27, color: Colors.white),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
 void main() => runApp(const SuaMetaApp());
 
 class SuaMetaApp extends StatelessWidget {
@@ -326,7 +372,7 @@ class _HomeScreenState extends State<HomeScreen> {
             child: Container(
               width: 40, height: 40,
               decoration: BoxDecoration(color: const Color(0xFF1C2023), borderRadius: BorderRadius.circular(13), border: Border.all(color: const Color(0xFF3B4248))),
-              child: const Icon(Icons.track_changes_rounded, size: 21),
+              child: const SuaMetaMark(size: 29),
             ),
           ),
         ],
@@ -370,7 +416,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   borderRadius: BorderRadius.circular(18),
                   border: Border.all(color: const Color(0xFF929BA2), width: 0.7),
                 ),
-                child: const Icon(Icons.track_changes_rounded, size: 31, color: Color(0xFFE0E4E7)),
+                child: const SuaMetaMark(size: 46),
               ),
             ]),
           ),
