@@ -239,7 +239,7 @@ class _HomeScreenState extends State<HomeScreen> {
           TextField(controller: title, maxLength: 120, decoration: const InputDecoration(labelText: 'Nome')),
           if (goal.type == GoalType.money || goal.type == GoalType.period)
             TextField(controller: target, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: goal.type == GoalType.money ? 'Objetivo em R\$' : 'Duração em dias')),
-          TextField(controller: note, maxLength: 90, decoration: const InputDecoration(labelText: 'Recadinho')),
+          TextField(controller: note, maxLength: 500, decoration: const InputDecoration(labelText: 'Recadinho')),
         ])),
         actions: [
           TextButton(onPressed: () => Navigator.pop(dialog, false), child: const Text('Cancelar')),
@@ -333,7 +333,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 TextField(controller: target, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: selected == GoalType.money ? 'Valor desejado (R\$)' : 'Duração em dias')),
               ],
               const SizedBox(height: 12),
-              TextField(controller: note, maxLength: 90, decoration: const InputDecoration(labelText: 'Recadinho opcional')),
+              TextField(controller: note, maxLength: 500, decoration: const InputDecoration(labelText: 'Recadinho opcional')),
               const SizedBox(height: 12),
               SizedBox(width: double.infinity, child: FilledButton(
                 onPressed: () {
@@ -483,7 +483,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ],
           if (goal.note.isNotEmpty) ...[
             const SizedBox(height: 9),
-            Text('“' + goal.note + '”', maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFFB9BEC2), fontSize: 11, fontStyle: FontStyle.italic)),
+            Text('“' + goal.note + '”', maxLines: 3, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFFB9BEC2), fontSize: 11, fontStyle: FontStyle.italic)),
           ],
           if (goal.type == GoalType.money) ...[
             const SizedBox(height: 9),
