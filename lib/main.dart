@@ -125,7 +125,7 @@ class _HomeScreenState extends State<HomeScreen> {
     await prefs.setString(_storageKey, jsonEncode(goals.map((goal) => goal.toJson()).toList()));
   }
 
-  String money(double value) => 'R\\$ ' + value.toStringAsFixed(2).replaceAll('.', ',');
+  String money(double value) => 'R\$ ' + value.toStringAsFixed(2).replaceAll('.', ',');
 
   String formatDuration(int seconds) {
     final hours = seconds ~/ 3600;
