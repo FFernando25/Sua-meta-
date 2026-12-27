@@ -1,11 +1,11 @@
 # Sua Meta
 
-Aplicativo Android para organizar objetivos pessoais e acompanhar o progresso de cada conquista. O projeto começa com Flutter e será preparado para suportar iOS futuramente.
+Aplicativo Flutter com foco inicial em Android e arquitetura preparada para iOS.
 
 ## Identidade visual
 - Preto profundo, grafite, cinza metálico e branco.
-- Interface minimalista, elegante e acessível.
-- Cartões com informações à esquerda e área de imagem à direita.
+- Interface minimalista, sem roxo.
+- Cartões com informações à esquerda e espaço visual à direita.
 
 ## Tipos de metas
 - **Dinheiro:** valor desejado, valor acumulado e progresso.
@@ -13,15 +13,22 @@ Aplicativo Android para organizar objetivos pessoais e acompanhar o progresso de
 - **Tempo:** acompanhamento de um período.
 - **Cronômetro:** registro de tempo decorrido.
 
-## Estado atual
-Primeira base visual e interativa em Flutter. Esta versão inicial mantém dados apenas em memória; eles são reiniciados ao fechar o app.
+## Implementado
+- Primeira tela inicial em Flutter.
+- Criação das quatro categorias de metas.
+- Progresso visual e ajuste rápido do valor de metas financeiras.
+- Recadinho opcional.
+- Persistência local com SharedPreferences: as metas continuam no dispositivo após fechar o app.
+- Projeto Neon criado na região AWS São Paulo.
+- Neon Auth (Better Auth) provisionado no banco.
+- Tabela `public.goals` criada com vínculo à identidade do usuário e campos para imagem, link externo, período e cronômetro.
 
-## Próximas etapas
-1. Refinar criação, edição e imagens das metas.
-2. Adicionar persistência local.
-3. Implementar autenticação e API segura.
-4. Conectar ao Neon por meio do backend. O app nunca deve acessar o banco diretamente.
-5. Criar o leitor de links com revisão manual dos dados encontrados.
+## Ainda em desenvolvimento
+- Telas de cadastro, login e recuperação de acesso.
+- Sincronização autenticada entre o app e o banco Neon.
+- Backend/API seguro para validar sessões e aplicar autorização por usuário.
+- Upload de imagens e leitor de links de produtos.
+- Testes em dispositivo Android e geração de APK.
 
 ## Executar
 Com Flutter instalado:
@@ -32,4 +39,4 @@ flutter run
 ```
 
 ## Segurança
-Não coloque senhas, tokens, strings de conexão ou chaves privadas no aplicativo nem no repositório.
+O aplicativo não deve conectar diretamente ao Postgres nem conter senhas, tokens privados ou chaves de servidor. Toda leitura e gravação remota deve passar por uma API que valide a sessão e limite cada usuário aos próprios registros.
