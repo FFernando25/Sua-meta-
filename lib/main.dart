@@ -42,11 +42,11 @@ IconData typeIcon(GoalType type) => switch (type) {
 
 class Goal {
   Goal({required this.title, required this.type, this.target = 0, this.current = 0, this.note = ''});
-  final String title;
+  String title;
   final GoalType type;
-  final double target;
+  double target;
   double current;
-  final String note;
+  String note;
   double get progress => target <= 0 ? 0 : (current / target).clamp(0, 1);
 
   Map<String, dynamic> toJson() => {
@@ -73,11 +73,7 @@ class _HomeScreenState extends State<HomeScreen> {
   static const _storageKey = 'sua_meta_goals_v1';
   bool _isLoading = true;
 
-  final List<Goal> goals = [
-    Goal(title: 'Meu novo notebook', type: GoalType.money, target: 4500, current: 1250, note: 'Um passo de cada vez.'),
-    Goal(title: 'Aprender algo novo', type: GoalType.period, target: 30, current: 12, note: 'Consistência é tudo.'),
-    Goal(title: 'Tênis que eu quero', type: GoalType.item, note: 'Está cada vez mais perto.'),
-  ];
+  final List<Goal> goals = [];
 
   @override
   void initState() {
@@ -107,6 +103,84 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   String money(double value) => 'R\$ ' + value.toStringAsFixed(2).replaceAll('.', ',');
+
+
+  Future<void> editGoal(Goal goal) async {
+    final title = TextEditingController(text: goal.title);
+    final target = TextEditingController(text: goal.target == 0 ? '' : goal.target.toString());
+    final note = TextEditingController(text: goal.note);
+    final result = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        backgroundColor: const Color(0xFF191C1F),
+        title: const Text('Editar meta'),
+        content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
+          TextField(controller: title, maxLength: 120, decoration: const InputDecoration(labelText: 'Nome')),
+          if (goal.type == GoalType.money || goal.type == GoalType.period)
+            TextField(controller: target, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: goal.type == GoalType.money ? 'Objetivo em R$' : 'Duração em dias')),
+          TextField(controller: note, maxLength: 90, decoration: const InputDecoration(labelText: 'Recadinho')),
+        ])),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialog, false), child: const Text('Cancelar')),
+          FilledButton(onPressed: () {
+            if (title.text.trim().isEmpty) return;
+            goal.title = title.text.trim();
+            goal.note = note.text.trim();
+            if (goal.type == GoalType.money || goal.type == GoalType.period) {
+              goal.target = double.tryParse(target.text.replaceAll(',', '.')) ?? goal.target;
+            }
+            Navigator.pop(dialog, true);
+          }, child: const Text('Salvar')),
+        ],
+      ),
+    );
+    title.dispose(); target.dispose(); note.dispose();
+    if (result == true && mounted) { setState(() {}); await _saveGoals(); }
+  }
+
+  Future<void> deleteGoal(Goal goal) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        backgroundColor: const Color(0xFF191C1F),
+        title: const Text('Excluir esta meta?'),
+        content: Text('“${goal.title}” será removida deste dispositivo.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialog, false), child: const Text('Cancelar')),
+          FilledButton(onPressed: () => Navigator.pop(dialog, true), child: const Text('Excluir')),
+        ],
+      ),
+    );
+    if (confirmed == true && mounted) {
+      setState(() => goals.remove(goal));
+      await _saveGoals();
+    }
+  }
+
+  Future<void> changeAmount(Goal goal, {required bool add}) async {
+    final amount = TextEditingController();
+    final value = await showDialog<double>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        backgroundColor: const Color(0xFF191C1F),
+        title: Text(add ? 'Adicionar valor' : 'Retirar valor'),
+        content: TextField(controller: amount, autofocus: true, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(prefixText: 'R$ ', hintText: '0,00')),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialog), child: const Text('Cancelar')),
+          FilledButton(onPressed: () {
+            final parsed = double.tryParse(amount.text.trim().replaceAll(',', '.'));
+            if (parsed == null || parsed <= 0) return;
+            Navigator.pop(dialog, parsed);
+          }, child: const Text('Confirmar')),
+        ],
+      ),
+    );
+    amount.dispose();
+    if (value != null && mounted) {
+      setState(() => goal.current = (goal.current + (add ? value : -value)).clamp(0, goal.target > 0 ? goal.target : double.infinity).toDouble());
+      await _saveGoals();
+    }
+  }
 
   Future<void> addGoal() async {
     final title = TextEditingController();
@@ -237,6 +311,19 @@ class _HomeScreenState extends State<HomeScreen> {
             Icon(typeIcon(goal.type), size: 15, color: Colors.white54),
             const SizedBox(width: 6),
             Text(typeName(goal.type).toUpperCase(), style: const TextStyle(color: Colors.white54, fontSize: 10, letterSpacing: 1.1)),
+            const Spacer(),
+            PopupMenuButton<String>(
+              padding: EdgeInsets.zero,
+              iconSize: 19,
+              onSelected: (value) {
+                if (value == 'edit') editGoal(goal);
+                if (value == 'delete') deleteGoal(goal);
+              },
+              itemBuilder: (context) => const [
+                PopupMenuItem(value: 'edit', child: Text('Editar')),
+                PopupMenuItem(value: 'delete', child: Text('Excluir')),
+              ],
+            ),
           ]),
           const SizedBox(height: 9),
           Text(goal.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
@@ -254,15 +341,9 @@ class _HomeScreenState extends State<HomeScreen> {
           ],
           if (goal.type == GoalType.money) ...[
             const SizedBox(height: 9),
-            Wrap(spacing: 7, children: [
-              smallAction('− R$ 10', () async {
-                setState(() => goal.current = (goal.current - 10).clamp(0, goal.target).toDouble());
-                await _saveGoals();
-              }),
-              smallAction('+ R$ 10', () async {
-                setState(() => goal.current = (goal.current + 10).clamp(0, goal.target).toDouble());
-                await _saveGoals();
-              }),
+            Wrap(spacing: 7, runSpacing: 7, children: [
+              smallAction('− valor', () => changeAmount(goal, add: false)),
+              smallAction('+ valor', () => changeAmount(goal, add: true)),
             ]),
           ],
         ])),
