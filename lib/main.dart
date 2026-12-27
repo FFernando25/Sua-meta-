@@ -220,7 +220,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   Navigator.pop(sheet, Goal(
                     title: title.text.trim(),
                     type: selected,
-                    target: double.tryParse(target.text.replaceAll(',', '.')) ?? 0,
+                    target: selected == GoalType.item ? 1 : (double.tryParse(target.text.replaceAll(',', '.')) ?? 0),
                     note: note.text.trim(),
                   ));
                 },
