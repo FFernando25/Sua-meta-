@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -58,17 +59,18 @@ IconData typeIcon(GoalType type) => switch (type) {
 };
 
 class Goal {
-  Goal({required this.title, required this.type, this.target = 0, this.current = 0, this.note = ''});
+  Goal({required this.title, required this.type, this.target = 0, this.current = 0, this.note = '', this.elapsedSeconds = 0});
   String title;
   final GoalType type;
   double target;
   double current;
   String note;
+  int elapsedSeconds;
   double get progress => target <= 0 ? 0 : (current / target).clamp(0, 1);
 
   Map<String, dynamic> toJson() => {
     'title': title, 'type': type.name, 'target': target,
-    'current': current, 'note': note,
+    'current': current, 'note': note, 'elapsedSeconds': elapsedSeconds,
   };
 
   factory Goal.fromJson(Map<String, dynamic> json) => Goal(
@@ -77,6 +79,7 @@ class Goal {
     target: (json['target'] as num?)?.toDouble() ?? 0,
     current: (json['current'] as num?)?.toDouble() ?? 0,
     note: json['note'] as String? ?? '',
+    elapsedSeconds: (json['elapsedSeconds'] as num?)?.toInt() ?? 0,
   );
 }
 
@@ -89,6 +92,9 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   static const _storageKey = 'sua_meta_goals_v1';
   bool _isLoading = true;
+  final Stopwatch _stopwatch = Stopwatch();
+  Timer? _ticker;
+  Goal? _activeStopwatchGoal;
 
   final List<Goal> goals = [];
 
@@ -119,8 +125,60 @@ class _HomeScreenState extends State<HomeScreen> {
     await prefs.setString(_storageKey, jsonEncode(goals.map((goal) => goal.toJson()).toList()));
   }
 
-  String money(double value) => 'R\$ ' + value.toStringAsFixed(2).replaceAll('.', ',');
+  String money(double value) => 'R\\$ ' + value.toStringAsFixed(2).replaceAll('.', ',');
 
+  String formatDuration(int seconds) {
+    final hours = seconds ~/ 3600;
+    final minutes = (seconds % 3600) ~/ 60;
+    final secs = seconds % 60;
+    return [hours, minutes, secs].map((v) => v.toString().padLeft(2, '0')).join(':');
+  }
+
+  Future<void> advanceProgress(Goal goal) async {
+    if (goal.type == GoalType.item || goal.type == GoalType.period) {
+      setState(() => goal.current = (goal.current + 1).clamp(0, goal.target).toDouble());
+      await _saveGoals();
+    }
+  }
+
+  Future<void> toggleStopwatch(Goal goal) async {
+    if (_activeStopwatchGoal == goal && _stopwatch.isRunning) {
+      _stopwatch.stop();
+      goal.elapsedSeconds += _stopwatch.elapsed.inSeconds;
+      _stopwatch.reset();
+      _ticker?.cancel();
+      setState(() {});
+      await _saveGoals();
+      return;
+    }
+    if (_stopwatch.isRunning && _activeStopwatchGoal != null) {
+      _stopwatch.stop();
+      _activeStopwatchGoal!.elapsedSeconds += _stopwatch.elapsed.inSeconds;
+      _stopwatch.reset();
+      await _saveGoals();
+    }
+    _activeStopwatchGoal = goal;
+    _stopwatch.start();
+    _ticker?.cancel();
+    _ticker = Timer.periodic(const Duration(seconds: 1), (_) { if (mounted) setState(() {}); });
+    setState(() {});
+  }
+
+  Future<void> resetStopwatch(Goal goal) async {
+    if (_activeStopwatchGoal == goal && _stopwatch.isRunning) _stopwatch.stop();
+    if (_activeStopwatchGoal == goal) {
+      _stopwatch.reset();
+      _ticker?.cancel();
+    }
+    setState(() => goal.elapsedSeconds = 0);
+    await _saveGoals();
+  }
+
+  @override
+  void dispose() {
+    _ticker?.cancel();
+    super.dispose();
+  }
 
   Future<void> editGoal(Goal goal) async {
     final title = TextEditingController(text: goal.title);
@@ -330,7 +388,10 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget goalCard(Goal goal) {
-    final detail = goal.type == GoalType.money
+    final elapsed = goal.elapsedSeconds + (_activeStopwatchGoal == goal && _stopwatch.isRunning ? _stopwatch.elapsed.inSeconds : 0);
+    final detail = goal.type == GoalType.stopwatch
+      ? formatDuration(elapsed)
+      : goal.type == GoalType.money
       ? money(goal.current) + ' de ' + money(goal.target)
       : goal.type == GoalType.period
         ? goal.current.toStringAsFixed(0) + ' de ' + goal.target.toStringAsFixed(0) + ' dias'
@@ -383,6 +444,17 @@ class _HomeScreenState extends State<HomeScreen> {
             Wrap(spacing: 7, runSpacing: 7, children: [
               smallAction('− valor', () => changeAmount(goal, add: false)),
               smallAction('+ valor', () => changeAmount(goal, add: true)),
+            ]),
+          ],
+          if (goal.type == GoalType.item || goal.type == GoalType.period) ...[
+            const SizedBox(height: 9),
+            smallAction(goal.type == GoalType.item ? 'Marcar como concluído' : '+ 1 dia', () => advanceProgress(goal)),
+          ],
+          if (goal.type == GoalType.stopwatch) ...[
+            const SizedBox(height: 9),
+            Wrap(spacing: 7, runSpacing: 7, children: [
+              smallAction(_activeStopwatchGoal == goal && _stopwatch.isRunning ? 'Pausar' : 'Iniciar', () => toggleStopwatch(goal)),
+              smallAction('Zerar', () => resetStopwatch(goal)),
             ]),
           ],
         ])),
