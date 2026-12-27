@@ -15,8 +15,8 @@ Aplicativo Flutter com foco inicial em Android e arquitetura preparada para iOS.
 
 ## Implementado
 - Primeira tela inicial em Flutter.
-- Criação das quatro categorias de metas.
-- Progresso visual e ajuste rápido do valor de metas financeiras.
+- Criação das quatro categorias de metas, sem metas de demonstração pré-carregadas.
+- Progresso visual; edição e exclusão de metas; registro de valores personalizados em metas financeiras; avanço de dias; conclusão de metas de item; cronômetro com iniciar/pausar e continuidade após reabrir o app.
 - Recadinho opcional.
 - Persistência local com SharedPreferences: as metas continuam no dispositivo após fechar o app.
 - Projeto Neon criado na região AWS São Paulo.
@@ -25,7 +25,7 @@ Aplicativo Flutter com foco inicial em Android e arquitetura preparada para iOS.
 
 ## Ainda em desenvolvimento
 - Telas de cadastro, login e recuperação de acesso.
-- Sincronização autenticada entre o app e o banco Neon.
+- API segura hospedada fora do Neon (Neon Functions não atende a região São Paulo), sincronização autenticada entre o app e o banco Neon.
 - Backend/API seguro para validar sessões e aplicar autorização por usuário.
 - Upload de imagens e leitor de links de produtos.
 - Testes em dispositivo Android e geração de APK.
