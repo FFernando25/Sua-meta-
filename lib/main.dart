@@ -531,3 +531,5 @@ class _HomeScreenState extends State<HomeScreen> {
     child: Text(label),
   );
 }
+
+// Build metadata: launcher logo is configured in the Android build workflow.
