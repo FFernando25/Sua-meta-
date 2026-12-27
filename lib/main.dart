@@ -238,7 +238,7 @@ class _HomeScreenState extends State<HomeScreen> {
         content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
           TextField(controller: title, maxLength: 120, decoration: const InputDecoration(labelText: 'Nome')),
           if (goal.type == GoalType.money || goal.type == GoalType.period)
-            TextField(controller: target, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: goal.type == GoalType.money ? 'Objetivo em R$' : 'Duração em dias')),
+            TextField(controller: target, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: goal.type == GoalType.money ? 'Objetivo em R\$' : 'Duração em dias')),
           TextField(controller: note, maxLength: 90, decoration: const InputDecoration(labelText: 'Recadinho')),
         ])),
         actions: [
@@ -285,7 +285,7 @@ class _HomeScreenState extends State<HomeScreen> {
       builder: (dialog) => AlertDialog(
         backgroundColor: const Color(0xFF191C1F),
         title: Text(add ? 'Adicionar valor' : 'Retirar valor'),
-        content: TextField(controller: amount, autofocus: true, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(prefixText: 'R$ ', hintText: '0,00')),
+        content: TextField(controller: amount, autofocus: true, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(prefixText: 'R\$ ', hintText: '0,00')),
         actions: [
           TextButton(onPressed: () => Navigator.pop(dialog), child: const Text('Cancelar')),
           FilledButton(onPressed: () {
@@ -330,7 +330,7 @@ class _HomeScreenState extends State<HomeScreen> {
               TextField(controller: title, decoration: const InputDecoration(labelText: 'Nome da meta')),
               if (selected == GoalType.money || selected == GoalType.period) ...[
                 const SizedBox(height: 12),
-                TextField(controller: target, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: selected == GoalType.money ? 'Valor desejado (R$)' : 'Duração em dias')),
+                TextField(controller: target, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: selected == GoalType.money ? 'Valor desejado (R\$)' : 'Duração em dias')),
               ],
               const SizedBox(height: 12),
               TextField(controller: note, maxLength: 90, decoration: const InputDecoration(labelText: 'Recadinho opcional')),
